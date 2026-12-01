@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>青柳 真平｜制作実績</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; background:#071822; color:#f4f3fa; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; }
+    main { width:min(100% - 32px, 1050px); margin:0 auto; padding:56px 0 110px; }
+    h1 { font-size:clamp(1.8rem, 5vw, 3rem); margin:0 0 18px; }
+    p { line-height:1.7; color:#dff6ff; }
+    form { width:min(100%, 460px); margin:32px 0; padding:24px; background:#0e2533; border:1px solid #284454; border-radius:18px; }
+    label { display:block; font-weight:700; margin:0 0 8px; }
+    input { width:100%; padding:12px; font:inherit; border:1px solid #626476; border-radius:9px; margin-bottom:14px; background:#071822; }
+    button, .download { font:inherit; font-weight:750; color:#002237; background:#009dd9; padding:12px 18px; border:0; border-radius:999px; cursor:pointer; text-decoration:none; }
+    button:disabled { opacity:.65; cursor:wait; }
+    :focus-visible { outline:3px solid #fff; outline-offset:4px; }
+    #status { margin-bottom:0; }
+    #pages { display:grid; gap:20px; }
+    #pages img { display:block; width:100%; height:auto; border-radius:8px; background:#0e2533; }
+    .download { position:fixed; z-index:2; right:max(16px, env(safe-area-inset-right)); bottom:max(16px, env(safe-area-inset-bottom)); box-shadow:0 4px 22px #0009; }
+    @media(max-width:540px) { main { padding-top:36px; } #pages { gap:12px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>青柳 真平｜制作実績</h1>
+    <form id="unlock">
+      <label for="password">閲覧パスワード</label>
+      <input id="password" type="password" required autocapitalize="none" spellcheck="false">
+      <button type="submit">作品集を開く</button>
+      <p id="status" role="status">パスワードは担当の転職エージェントにお問い合わせください。</p>
+    </form>
+    <section id="reader" aria-label="制作実績 全30ページ" hidden>
+      <p>制作実績・全30ページ。ダウンロードしたPDFも同じパスワードで開けます。</p>
+      <div id="pages"></div>
+      <a class="download" href="./R081119-作品集.pdf" download="R081119-作品集.pdf">PDFをダウンロード</a>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector('#unlock');
+    const password = document.querySelector('#password');
+    const status = document.querySelector('#status');
+    const submit = form.querySelector('button');
+    const reader = document.querySelector('#reader');
+    const pages = document.querySelector('#pages');
+    let encryptedPages;
+
+    async function loadEncryptedPages() {
+      const response = await fetch('./pages.enc');
+      if (!response.ok) throw new Error('Preview unavailable');
+      return new Uint8Array(await response.arrayBuffer());
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      status.textContent = '作品集を読み込んでいます。';
+      let decrypted;
+      try {
+        encryptedPages ??= await loadEncryptedPages();
+        const material = await crypto.subtle.importKey('raw',
+          new TextEncoder().encode(password.value), 'PBKDF2', false, ['deriveKey']);
+        const key = await crypto.subtle.deriveKey({
+          name:'PBKDF2', salt:encryptedPages.subarray(0, 16), iterations:600000, hash:'SHA-256'
+        }, material, {name:'AES-GCM', length:256}, false, ['decrypt']);
+        decrypted = await crypto.subtle.decrypt({
+          name:'AES-GCM', iv:encryptedPages.subarray(16, 28)
+        }, key, encryptedPages.subarray(28));
+      } catch (error) {
+        status.textContent = error.name === 'OperationError'
+          ? 'パスワードが一致しません。'
+          : '作品集を読み込めませんでした。通信を確認して、もう一度お試しください。';
+        return;
+      } finally {
+        submit.disabled = false;
+      }
+
+      const data = new DataView(decrypted);
+      const pageElements = document.createDocumentFragment();
+      for (let cursor = 0, page = 1; cursor < data.byteLength; page += 1) {
+        const length = data.getUint32(cursor);
+        cursor += 4;
+        const image = document.createElement('img');
+        image.src = URL.createObjectURL(new Blob([new Uint8Array(decrypted, cursor, length)], {type:'image/webp'}));
+        image.alt = '作品集 ' + page + 'ページ';
+        image.loading = page === 1 ? 'eager' : 'lazy';
+        image.decoding = 'async';
+        pageElements.append(image);
+        cursor += length;
+      }
+      pages.replaceChildren(pageElements);
+      password.value = '';
+      form.hidden = true;
+      reader.hidden = false;
+    });
+  </script>
+</body>
+</html>
