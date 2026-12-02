@@ -23,23 +23,33 @@
     .eyebrow::before { content:""; display:inline-block; width:24px; height:2px; margin:0 12px .28em 0; background:var(--blue); }
     h1 { margin:12px 0 0; font-size:clamp(2.35rem,8vw,6rem); letter-spacing:-.055em; line-height:1.14; font-weight:900; }
     .title-line { display:block; overflow:hidden; padding-bottom:.09em; }
-    .title-char { display:inline-block; animation:letter-up .62s cubic-bezier(.2,.75,.25,1) both; animation-delay:calc(140ms + var(--i)*55ms); }
-    .byline { margin:12px 0 0; font-size:clamp(1rem,3vw,1.35rem); animation:rise .7s .55s both; }
+    .title-line { --reveal-delay:140ms; }
     p { color:var(--sky); line-height:1.75; }
-    form { width:min(100%,460px); margin:0; padding:clamp(18px,4vw,28px); border:1px solid #79dfff46; border-left:4px solid var(--blue); border-radius:0 18px 18px 0; background:rgb(0 34 55 / .74); backdrop-filter:blur(10px); animation:rise .72s 1s both; }
-    form:focus-within, form:focus-within .step-char, form:focus-within button[type="submit"] { animation:none; }
+    form { width:min(100%,540px); margin:0; padding:clamp(18px,4vw,28px); border:1px solid #79dfff46; border-left:4px solid var(--blue); border-radius:0 18px 18px 0; background:rgb(0 34 55 / .74); backdrop-filter:blur(10px); animation:rise .72s 1s both; }
+    form:focus-within, form:focus-within button[type="submit"] { animation:none; }
+    form:focus-within .scramble-pending { opacity:1; }
     .step-text { display:inline; }
-    .step-char { display:inline-block; animation:letter-up .48s cubic-bezier(.2,.75,.25,1) both; animation-delay:calc(var(--step) + var(--i)*var(--stagger,42ms)); }
+    .step-text { position:relative; }
+    .step-char,.title-char { display:inline-grid; vertical-align:baseline; }
+    .scramble-char::before { content:attr(data-letter); visibility:hidden; grid-area:1/1; }
+    .scramble-char > span { grid-area:1/1; }
+    .scramble-pending { opacity:0; }
+    .scramble-playing { animation:reveal-text .32s ease both; }
+    @keyframes reveal-text { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+    .last-phrase { white-space:nowrap; }
+    .copyright { width:min(100% - 40px,1050px); margin:0 auto; padding:0 0 24px; color:var(--sky); font-size:.78rem; }
+    body { min-height:100vh; display:flex; flex-direction:column; }
+    main { flex:1; margin:0 auto; }
     .password-label { --step:1.72s; }
     form button[type="submit"] {
-      --step:2.20s; min-height:48px; border-radius:12px;
-      background:linear-gradient(145deg,#73dfff 0%,#24b8ef 46%,#009dd9 100%);
+      --step:2.20s; min-height:48px; width:100%; text-align:center; border-radius:12px; color:#fff;
+      background:linear-gradient(105deg,#347c9c 0%,#463c8e 58%,#4d177b 100%);
       border:1px solid #90e5ff78;
-      box-shadow:0 5px 0 #005778,0 9px 20px #001725a0;
+      box-shadow:0 8px 20px #050918a6;
       animation:rise .38s 2.16s both;
     }
-    form button[type="submit"]:hover { background:linear-gradient(145deg,#91e7ff,#2cbeef 55%,#009dd9); }
-    form button[type="submit"]:active { transform:translateY(3px); box-shadow:0 2px 0 #005778,0 5px 12px #001725a0; }
+    form button[type="submit"]:hover { background:linear-gradient(105deg,#3985a6,#514696 58%,#581e89); }
+    form button[type="submit"]:active { transform:translateY(3px); box-shadow:0 4px 12px #050918a6; }
     #status .step-text { --step:2.65s; --stagger:25ms; }
     .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     label { display:block; font-weight:750; margin-bottom:9px; }
@@ -49,11 +59,13 @@
     button:disabled { opacity:.65; cursor:wait; }
     :focus-visible { outline:3px solid #fff; outline-offset:4px; }
     #status { margin:12px 0 0; font-size:.86rem; }
-    #reader { animation:rise .5s both; }
+    #reader { animation:rise .5s; }
     #pages { display:grid; gap:20px; }
     #pages img { display:block; width:100%; height:auto; border-radius:8px; background:#0e2533; }
     .download,.background-toggle { position:fixed; z-index:2; right:max(16px,env(safe-area-inset-right)); bottom:max(16px,env(safe-area-inset-bottom)); }
-    .download { box-shadow:0 4px 22px #0009; }
+    .download { box-shadow:0 4px 22px #0009; opacity:0; visibility:hidden; transform:translateY(18px); transition:opacity .35s ease,transform .35s ease,visibility .35s; }
+    .download.is-visible { opacity:1; visibility:visible; transform:translateY(0); }
+    .download.is-visible:hover { transform:translateY(-2px); }
     .background-toggle { background:#071822b8; color:var(--sky); font-size:.78rem; padding:8px 12px; border:1px solid #79dfff46; }
     .background-toggle:hover { background:var(--navy); }
     body.reading .backdrop,body.reading .background-toggle { display:none; }
@@ -74,13 +86,12 @@
     <header class="intro">
       <p class="eyebrow">PORTFOLIO</p>
       <h1 aria-label="制作実績"><span class="title-line" aria-hidden="true"><span class="title-char" style="--i:0">制</span><span class="title-char" style="--i:1">作</span><span class="title-char" style="--i:2">実</span><span class="title-char" style="--i:3">績</span></span></h1>
-      <p class="byline">青柳 真平</p>
     </header>
     <form id="unlock">
       <label for="password" class="password-label"><span class="sr-only">閲覧パスワード</span><span class="step-text" aria-hidden="true"><span class="step-char" style="--i:0">閲</span><span class="step-char" style="--i:1">覧</span><span class="step-char" style="--i:2">パ</span><span class="step-char" style="--i:3">ス</span><span class="step-char" style="--i:4">ワ</span><span class="step-char" style="--i:5">ー</span><span class="step-char" style="--i:6">ド</span></span></label>
       <input id="password" type="password" required autocapitalize="none" spellcheck="false">
       <button type="submit" aria-label="作品集を開く"><span class="step-text" aria-hidden="true"><span class="step-char" style="--i:0">作</span><span class="step-char" style="--i:1">品</span><span class="step-char" style="--i:2">集</span><span class="step-char" style="--i:3">を</span><span class="step-char" style="--i:4">開</span><span class="step-char" style="--i:5">く</span></span></button>
-      <p id="status" role="status"><span class="sr-only">パスワードは担当の転職エージェントにお問い合わせください。</span><span class="step-text" aria-hidden="true"><span class="step-char" style="--i:0">パ</span><span class="step-char" style="--i:1">ス</span><span class="step-char" style="--i:2">ワ</span><span class="step-char" style="--i:3">ー</span><span class="step-char" style="--i:4">ド</span><span class="step-char" style="--i:5">は</span><span class="step-char" style="--i:6">担</span><span class="step-char" style="--i:7">当</span><span class="step-char" style="--i:8">の</span><span class="step-char" style="--i:9">転</span><span class="step-char" style="--i:10">職</span><span class="step-char" style="--i:11">エ</span><span class="step-char" style="--i:12">ー</span><span class="step-char" style="--i:13">ジ</span><span class="step-char" style="--i:14">ェ</span><span class="step-char" style="--i:15">ン</span><span class="step-char" style="--i:16">ト</span><span class="step-char" style="--i:17">に</span><span class="step-char" style="--i:18">お</span><span class="step-char" style="--i:19">問</span><span class="step-char" style="--i:20">い</span><span class="step-char" style="--i:21">合</span><span class="step-char" style="--i:22">わ</span><span class="step-char" style="--i:23">せ</span><span class="step-char" style="--i:24">く</span><span class="step-char" style="--i:25">だ</span><span class="step-char" style="--i:26">さ</span><span class="step-char" style="--i:27">い</span><span class="step-char" style="--i:28">。</span></span></p>
+      <p id="status" role="status"><span class="sr-only">パスワードは担当の転職エージェントにお問い合わせください。</span><span class="step-text" aria-hidden="true"><span class="step-char" style="--i:0">パ</span><span class="step-char" style="--i:1">ス</span><span class="step-char" style="--i:2">ワ</span><span class="step-char" style="--i:3">ー</span><span class="step-char" style="--i:4">ド</span><span class="step-char" style="--i:5">は</span><span class="step-char" style="--i:6">担</span><span class="step-char" style="--i:7">当</span><span class="step-char" style="--i:8">の</span><span class="step-char" style="--i:9">転</span><span class="step-char" style="--i:10">職</span><span class="step-char" style="--i:11">エ</span><span class="step-char" style="--i:12">ー</span><span class="step-char" style="--i:13">ジ</span><span class="step-char" style="--i:14">ェ</span><span class="step-char" style="--i:15">ン</span><span class="step-char" style="--i:16">ト</span><span class="step-char" style="--i:17">に</span><span class="step-char" style="--i:18">お</span><span class="step-char" style="--i:19">問</span><span class="step-char" style="--i:20">い</span><span class="step-char" style="--i:21">合</span><span class="step-char" style="--i:22">わ</span><span class="step-char" style="--i:23">せ</span><span class="last-phrase"><span class="step-char" style="--i:24">く</span><span class="step-char" style="--i:25">だ</span><span class="step-char" style="--i:26">さ</span><span class="step-char" style="--i:27">い</span><span class="step-char" style="--i:28">。</span></span></span></p>
     </form>
     <section id="reader" aria-label="制作実績 全30ページ" hidden>
       <p>制作実績・全30ページ。ダウンロードしたPDFも同じパスワードで開けます。</p>
@@ -88,6 +99,7 @@
       <a class="download" href="./R081119-作品集.pdf" download="R081119-作品集.pdf">PDFをダウンロード</a>
     </section>
   </main>
+  <footer class="copyright"><small>© 2026 青柳 真平</small></footer>
   <script>
     const form = document.querySelector('#unlock');
     const password = document.querySelector('#password');
@@ -95,6 +107,11 @@
     const submit = form.querySelector('button');
     const reader = document.querySelector('#reader');
     const pages = document.querySelector('#pages');
+    const downloadButton = document.querySelector('.download');
+    function updateDownloadVisibility() {
+      downloadButton.classList.toggle('is-visible', !reader.hidden && window.scrollY >= 1500);
+    }
+    window.addEventListener('scroll', updateDownloadVisibility, { passive:true });
     let encryptedPages;
 
     const backgrounds = [...document.querySelectorAll('.backdrop img')];
@@ -103,6 +120,46 @@
     let activeBackground = 0;
     let backgroundTimer;
     let paused = false;
+
+    const scramblePool = '光図景線形響構軸波創青影';
+    const revealSequence = [
+      ['.title-line', 140],
+      ['.password-label .step-text', 1720],
+      ['button[type="submit"] .step-text', 2200],
+      ['#status .step-text', 2650]
+    ];
+
+    if (!reducedMotion.matches) {
+      for (const [selector, delay] of revealSequence) {
+        const element = document.querySelector(selector);
+        const letters = [...element.querySelectorAll('.title-char,.step-char')].map(cell => {
+          const original = cell.textContent;
+          const glyph = document.createElement('span');
+          glyph.textContent = original;
+          cell.dataset.letter = original;
+          cell.classList.add('scramble-char');
+          cell.replaceChildren(glyph);
+          return { glyph, original };
+        });
+        element.classList.add('scramble-pending');
+        setTimeout(() => {
+          element.classList.remove('scramble-pending');
+          if (reducedMotion.matches || !element.isConnected) return;
+          element.classList.add('scramble-playing');
+          const started = performance.now();
+          function tick(now) {
+            const settled = Math.floor((now - started) / (letters.length > 14 ? 19 : 50));
+            letters.forEach(({ glyph, original }, index) => {
+              glyph.textContent = index <= settled || /[。、]/.test(original)
+                ? original
+                : scramblePool[Math.floor(Math.random() * scramblePool.length)];
+            });
+            if (settled < letters.length && element.isConnected) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        }, delay);
+      }
+    }
 
     function updateBackgroundRotation() {
       clearInterval(backgroundTimer);
@@ -187,6 +244,7 @@
       password.value = '';
       form.hidden = true;
       reader.hidden = false;
+      updateDownloadVisibility();
       document.body.classList.add('reading');
       updateBackgroundRotation();
     });
