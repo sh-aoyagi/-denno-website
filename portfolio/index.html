@@ -15,8 +15,8 @@
     body { margin:0; }
     main { width:min(100% - 40px,1050px); margin:auto; padding:clamp(64px,12vh,138px) 0 110px; }
     .backdrop { position:fixed; inset:0; overflow:hidden; z-index:-1; pointer-events:none; background:radial-gradient(ellipse at 80% 5%,#123c51,#071822 65%); }
-    .backdrop img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1); transition:opacity 1.6s ease,transform 0s 1.6s; }
-    .backdrop img.active { opacity:1; transform:scale(1.10); transition:opacity 1.6s ease,transform 6.8s linear; }
+    .backdrop img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1); transition:opacity 1s ease,transform 0s 1s; }
+    .backdrop img.active { opacity:1; transform:scale(1.10); transition:opacity 1s ease,transform 4s linear; }
     .backdrop::after { content:""; position:absolute; inset:0; background:linear-gradient(125deg,rgb(0 13 22 / .91),rgb(0 0 0 / .80) 70%); }
     .intro { margin-bottom:32px; }
     .eyebrow { color:#78dfff; font-size:.78rem; font-weight:900; letter-spacing:.18em; }
@@ -27,7 +27,21 @@
     .byline { margin:12px 0 0; font-size:clamp(1rem,3vw,1.35rem); animation:rise .7s .55s both; }
     p { color:var(--sky); line-height:1.75; }
     form { width:min(100%,460px); margin:0; padding:clamp(18px,4vw,28px); border:1px solid #79dfff46; border-left:4px solid var(--blue); border-radius:0 18px 18px 0; background:rgb(0 34 55 / .74); backdrop-filter:blur(10px); animation:rise .72s 1s both; }
-    form:focus-within { animation:none; }
+    form:focus-within, form:focus-within .step-char, form:focus-within button[type="submit"] { animation:none; }
+    .step-text { display:inline; }
+    .step-char { display:inline-block; animation:letter-up .48s cubic-bezier(.2,.75,.25,1) both; animation-delay:calc(var(--step) + var(--i)*var(--stagger,42ms)); }
+    .password-label { --step:1.72s; }
+    form button[type="submit"] {
+      --step:2.20s; min-height:48px; border-radius:12px;
+      background:linear-gradient(145deg,#73dfff 0%,#24b8ef 46%,#009dd9 100%);
+      border:1px solid #90e5ff78;
+      box-shadow:0 5px 0 #005778,0 9px 20px #001725a0;
+      animation:rise .38s 2.16s both;
+    }
+    form button[type="submit"]:hover { background:linear-gradient(145deg,#91e7ff,#2cbeef 55%,#009dd9); }
+    form button[type="submit"]:active { transform:translateY(3px); box-shadow:0 2px 0 #005778,0 5px 12px #001725a0; }
+    #status .step-text { --step:2.65s; --stagger:25ms; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     label { display:block; font-weight:750; margin-bottom:9px; }
     input { width:100%; padding:12px; font:inherit; font-size:16px; border:1px solid #698394; border-radius:8px; margin-bottom:14px; background:#071822; }
     button,.download { display:inline-flex; align-items:center; justify-content:center; font:inherit; font-weight:800; color:var(--navy); background:var(--blue); padding:12px 18px; border:0; border-radius:999px; cursor:pointer; text-decoration:none; transition:background .2s,transform .2s; }
@@ -63,10 +77,10 @@
       <p class="byline">青柳 真平</p>
     </header>
     <form id="unlock">
-      <label for="password">閲覧パスワード</label>
+      <label for="password" class="password-label"><span class="sr-only">閲覧パスワード</span><span class="step-text" aria-hidden="true"><span class="step-char" style="--i:0">閲</span><span class="step-char" style="--i:1">覧</span><span class="step-char" style="--i:2">パ</span><span class="step-char" style="--i:3">ス</span><span class="step-char" style="--i:4">ワ</span><span class="step-char" style="--i:5">ー</span><span class="step-char" style="--i:6">ド</span></span></label>
       <input id="password" type="password" required autocapitalize="none" spellcheck="false">
-      <button type="submit">作品集を開く</button>
-      <p id="status" role="status">パスワードは担当の転職エージェントにお問い合わせください。</p>
+      <button type="submit" aria-label="作品集を開く"><span class="step-text" aria-hidden="true"><span class="step-char" style="--i:0">作</span><span class="step-char" style="--i:1">品</span><span class="step-char" style="--i:2">集</span><span class="step-char" style="--i:3">を</span><span class="step-char" style="--i:4">開</span><span class="step-char" style="--i:5">く</span></span></button>
+      <p id="status" role="status"><span class="sr-only">パスワードは担当の転職エージェントにお問い合わせください。</span><span class="step-text" aria-hidden="true"><span class="step-char" style="--i:0">パ</span><span class="step-char" style="--i:1">ス</span><span class="step-char" style="--i:2">ワ</span><span class="step-char" style="--i:3">ー</span><span class="step-char" style="--i:4">ド</span><span class="step-char" style="--i:5">は</span><span class="step-char" style="--i:6">担</span><span class="step-char" style="--i:7">当</span><span class="step-char" style="--i:8">の</span><span class="step-char" style="--i:9">転</span><span class="step-char" style="--i:10">職</span><span class="step-char" style="--i:11">エ</span><span class="step-char" style="--i:12">ー</span><span class="step-char" style="--i:13">ジ</span><span class="step-char" style="--i:14">ェ</span><span class="step-char" style="--i:15">ン</span><span class="step-char" style="--i:16">ト</span><span class="step-char" style="--i:17">に</span><span class="step-char" style="--i:18">お</span><span class="step-char" style="--i:19">問</span><span class="step-char" style="--i:20">い</span><span class="step-char" style="--i:21">合</span><span class="step-char" style="--i:22">わ</span><span class="step-char" style="--i:23">せ</span><span class="step-char" style="--i:24">く</span><span class="step-char" style="--i:25">だ</span><span class="step-char" style="--i:26">さ</span><span class="step-char" style="--i:27">い</span><span class="step-char" style="--i:28">。</span></span></p>
     </form>
     <section id="reader" aria-label="制作実績 全30ページ" hidden>
       <p>制作実績・全30ページ。ダウンロードしたPDFも同じパスワードで開けます。</p>
@@ -111,7 +125,7 @@
         backgrounds[activeBackground].classList.remove('active');
         backgrounds[next].classList.add('active');
         activeBackground = next;
-      }, 6800);
+      }, 4000);
     }
     backgroundToggle.addEventListener('click', () => {
       paused = !paused;
